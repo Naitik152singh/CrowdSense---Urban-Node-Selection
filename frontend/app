@@ -1,0 +1,90 @@
+// 1. Initialize the Leaflet Map
+// Set default view to a generic latitude/longitude with a zoom level of 13
+const map = L.map('map').setView([50.9375, 6.9603], 13); // Defaulting to Cologne, Germany based on the dataset
+
+// 2. Add the base tile layer (The visual background map)
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap contributors & CARTO',
+    subdomains: 'abcd',
+    maxZoom: 20
+}).addTo(map);
+
+// 3. Define the Backend URL
+const API_BASE_URL = "http://localhost:8000";
+
+// 4. Function to fetch and draw the OSM Network
+async function loadCityMap() {
+    // Assuming you uploaded a file named 'city.osm'
+    const filename = prompt("Enter the name of the uploaded map file (e.g., city.osm):", "city.osm");
+    if (!filename) return;
+
+    try {
+        // Fetch the processed GeoJSON from your FastAPI backend
+        const response = await fetch(`${API_BASE_URL}/network/${filename}`);
+        const data = await response.json();
+
+        // 5. Draw the road edges on the map using Leaflet's GeoJSON parser
+        if (data.geojson && data.geojson.edges) {
+            L.geoJSON(data.geojson.edges, {
+                style: function (feature) {
+                    return {
+                        color: "#2c3e50", // Dark blue-grey for roads
+                        weight: 2,        // Thickness of the road lines
+                        opacity: 0.6
+                    };
+                }
+            }).addTo(map);
+            
+            console.log("Map drawn successfully!", data.stats);
+        }
+    } catch (error) {
+        console.error("Error loading the map:", error);
+        alert("Failed to load map. Make sure the FastAPI server is running.");
+    }
+}
+
+// 6. Attach the function to the sidebar button
+document.getElementById("loadMapBtn").addEventListener("click", loadCityMap);
+
+// 7. Function to fetch and draw Vehicle Trajectories
+async function loadTrafficSim() {
+    // Prompt the user for the SUMO XML file name they uploaded
+    const filename = prompt("Enter the name of the uploaded SUMO log (e.g., traffic.xml):", "traffic.xml");
+    if (!filename) return;
+
+    try {
+        // Send a request to the FastAPI trajectory endpoint
+        const response = await fetch(`${API_BASE_URL}/trajectory/${filename}`);
+        const data = await response.json();
+
+        // Check if the backend successfully returned the trajectories array
+        if (data.trajectories) {
+            
+            // 8. Loop through every single vehicle in the data
+            data.trajectories.forEach(vehicle => {
+                
+                // 9. Draw the path using Leaflet's Polyline tool
+                const pathLine = L.polyline(vehicle.path, {
+                    color: '#e74c3c',   // Red color for unselected/default vehicles
+                    weight: 3,          // Line thickness in pixels
+                    opacity: 0.6,       // Slight transparency so roads underneath remain visible
+                    dashArray: '5, 8'   // Creates a dashed line (5px line, 8px gap) to represent motion paths
+                });
+
+                // 10. Add an interactive popup to the line
+                pathLine.bindPopup(`<b>Vehicle ID:</b> ${vehicle.vehicle_id}`);
+
+                // 11. Render the line on the map
+                pathLine.addTo(map);
+            });
+            
+            console.log(`Successfully drawn ${data.trajectories.length} vehicle trajectories.`);
+        }
+    } catch (error) {
+        console.error("Error loading the traffic simulation:", error);
+        alert("Failed to load traffic data. Make sure your FastAPI server is running.");
+    }
+}
+
+// 12. Attach this new function to the "Load Traffic Sim" button in the HTML sidebar
+document.getElementById("loadTrafficBtn").addEventListener("click", loadTrafficSim);
