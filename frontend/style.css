@@ -18,10 +18,11 @@ body {
     width: 350px;
     background-color: #2c3e50; /* Dark slate blue for a professional dashboard look */
     color: #ecf0f1;
-    padding: 25px;
+    padding: 20px 25px;
     display: flex;
     flex-direction: column;    /* Stacks elements vertically */
-    gap: 15px;                 /* Adds consistent spacing between sidebar items */
+    gap: 12px;                 /* Adds consistent spacing between sidebar items */
+    overflow-y: auto;          /* Enables scrolling if controls + stats exceed viewport height */
     box-shadow: 2px 0 10px rgba(0,0,0,0.2); /* Adds a subtle drop shadow casting over the map */
     z-index: 1000;             /* Ensures the sidebar stays visually above the Leaflet map tiles */
 }
@@ -36,9 +37,9 @@ body {
 .sidebar p {
     font-size: 0.9rem;
     color: #95a5a6; /* Muted gray for the subtitle */
-    margin-bottom: 20px;
+    margin-bottom: 10px;
     border-bottom: 1px solid #34495e;
-    padding-bottom: 15px;
+    padding-bottom: 12px;
 }
 
 /* 4. Interactive Buttons */
@@ -63,18 +64,90 @@ button:active {
     transform: translateY(1px); /* Pushes down when clicked */
 }
 
-/* 5. Live Stats Panel (For Phase 2) */
+/* 5. Live Stats Panel */
 #stats-panel {
-    margin-top: 20px;
+    margin-top: 8px;
     padding: 15px;
     background-color: #34495e; /* Slightly lighter than the sidebar background */
     border-radius: 6px;
     min-height: 150px;
     border-left: 4px solid #e74c3c; /* Red accent indicating budget/redundancy metrics */
+    font-size: 0.9rem;
+    line-height: 1.5;
 }
 
 /* 6. Leaflet Map Container (Right Panel) */
 #map {
     flex-grow: 1; /* This forces the map to fill all remaining space to the right of the 350px sidebar */
     height: 100%;
+}
+
+/* 7. Simulation Control Sliders */
+.sim-controls {
+    background-color: #34495e;
+    padding: 12px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.control-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.control-item label {
+    font-size: 0.85rem;
+    color: #ecf0f1;
+    display: flex;
+    justify-content: space-between;
+}
+
+.control-item span {
+    color: #3498db;
+    font-weight: 600;
+}
+
+input[type="range"] {
+    width: 100%;
+    cursor: pointer;
+    accent-color: #3498db;
+}
+
+.checkbox-row {
+    font-size: 0.85rem;
+    color: #bdc3c7;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+/* 8. GB-UMS Optimization Button & Coverage Readout */
+.opt-btn {
+    background-color: #27ae60;
+}
+
+.opt-btn:hover {
+    background-color: #219150;
+}
+
+.opt-btn:disabled {
+    background-color: #7f8c8d;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.coverage-badge {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #4a6278;
+}
+
+.coverage-score {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #2ecc71;
 }
