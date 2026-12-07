@@ -37,7 +37,7 @@ CrowdSense-Urban/
 
 ### 1. Clone the Repository
 ```powershell
-git clone [https://github.com/](https://github.com/)<your-username>/CrowdSense-Urban.git
+git clone [https://github.com/](https://github.com/)Naitik152singh/CrowdSense---Urban-Node-Selection.git
 cd CrowdSense-Urban
 ```
 
