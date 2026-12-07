@@ -1,9 +1,11 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 import os
 import shutil
 from backend.map_processor import extract_network_graph
 from backend.trajectory_parser import parse_sumo_fcd
+from backend.grid_utils import run_gb_ums
 
 # 1. App Initialization
 app = FastAPI(title="CrowdSense-Urban API")
@@ -84,3 +86,37 @@ async def get_trajectory(filename: str):
         return {"trajectories": paths}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error parsing log: {str(e)}")
+
+# 6. Spatiotemporal Node Selection (GB-UMS) Endpoint
+class OptimizationRequest(BaseModel):
+    osm_filename: str = Field(default="map.osm")
+    trajectory_filename: str = Field(default="traffic_log.xml")
+    budget_k: int = Field(default=10, ge=1, le=500)
+    grid_size: int = Field(default=10, ge=2, le=100)
+    time_bucket: int = Field(default=30, ge=1, le=3600)
+
+
+@app.post("/optimize/gb-ums")
+async def optimize_nodes(req: OptimizationRequest):
+    osm_path = os.path.join(UPLOAD_DIRS["osm"], req.osm_filename)
+    traj_path = os.path.join(UPLOAD_DIRS["sumo"], req.trajectory_filename)
+
+    if not os.path.exists(osm_path):
+        raise HTTPException(status_code=404, detail=f"Map file not found: {req.osm_filename}")
+    if not os.path.exists(traj_path):
+        raise HTTPException(status_code=404, detail=f"Trajectory log not found: {req.trajectory_filename}")
+
+    try:
+        paths = parse_sumo_fcd(traj_path)
+        result = run_gb_ums(
+            osm_path=osm_path,
+            raw_trajectories=paths,
+            budget_k=req.budget_k,
+            grid_size=req.grid_size,
+            time_bucket=req.time_bucket,
+        )
+        return result
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error running GB-UMS optimization: {str(e)}")
