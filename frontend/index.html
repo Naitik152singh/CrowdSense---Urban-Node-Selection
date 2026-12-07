@@ -19,9 +19,44 @@
         <!-- Controls to trigger the backend API -->
         <button id="loadMapBtn">Load City Map</button>
         <button id="loadTrafficBtn">Load Traffic Sim</button>
-        
+
+        <!-- Simulation & Optimization Controls -->
+        <div class="sim-controls">
+            <div class="control-item">
+                <label for="densitySlider">Vehicle Density: <span id="densityValue">100%</span></label>
+                <input type="range" id="densitySlider" min="5" max="100" step="5" value="100">
+            </div>
+
+            <div class="control-item">
+                <label for="delaySlider">Step Delay (Speed): <span id="delayValue">200 ms</span></label>
+                <input type="range" id="delaySlider" min="20" max="1000" step="20" value="200">
+            </div>
+
+            <div class="control-item">
+                <label for="budgetSlider">Sensing Budget (K): <span id="budgetValue">10</span></label>
+                <input type="range" id="budgetSlider" min="1" max="50" step="1" value="10">
+            </div>
+
+            <div class="control-item">
+                <label for="gridSizeSlider">Spatial Grid (N×N): <span id="gridSizeValue">10×10</span></label>
+                <input type="range" id="gridSizeSlider" min="5" max="25" step="1" value="10">
+            </div>
+
+            <label class="checkbox-row">
+                <input type="checkbox" id="showTrailsCheckbox">
+                Show Route Trails
+            </label>
+
+            <label class="checkbox-row">
+                <input type="checkbox" id="showGridCheckbox" checked>
+                Show Spatial Grid Overlay
+            </label>
+        </div>
+
+        <button id="runOptBtn" class="opt-btn">Run Node Selection (GB-UMS)</button>
+
         <div id="stats-panel">
-            <!-- We will inject graph stats here later -->
+            <!-- Simulation and GB-UMS coverage metrics render here -->
         </div>
     </div>
 
